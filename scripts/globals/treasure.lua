@@ -1728,6 +1728,7 @@ xi.treasure.onTrade = function(player, npc, trade, bypassType, bypassReward)
     local treasureLevel = levelTable[zoneId][containerType] -- Used for Gil and THF tool calculations.
     local treasureMap   = mapTable[zoneId][containerType]
     local itemTable     = lootTable[zoneId][containerType]
+    local hasMapReward  = treasureMap > 0 and not player:hasKeyItem(treasureMap)
 
     -- Early return: Distance check.
     if player:checkDistance(npc) > 2 then
@@ -1785,6 +1786,7 @@ xi.treasure.onTrade = function(player, npc, trade, bypassType, bypassReward)
     -----------------------------------
     if
         bypassType == 0 and
+        not hasMapReward and
         GetSystemTime() < npc:getLocalVar('illusionCooldown')
     then
         player:messageSpecial(ID.text.CHEST_UNLOCKED + 6)
@@ -1929,10 +1931,7 @@ xi.treasure.onTrade = function(player, npc, trade, bypassType, bypassReward)
     -----------------------------------
     -- Handle map Key Item.
     -----------------------------------
-    if
-        treasureMap > 0 and
-        not player:hasKeyItem(treasureMap)
-    then
+    if hasMapReward then
         kneelBeforeChest(player, npc)
 
         player:timer(2000, function(playerEntity)
